@@ -66,7 +66,10 @@ export const GoogleSignInButton = () => {
     }
     const { error } = await getSupabaseClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: googleReturnAddress(window.location.origin) },
+      options: { redirectTo: googleReturnAddress(
+          window.location.origin,
+          window.location.pathname,
+        ) },
     });
     if (error) {
       setPending(false);

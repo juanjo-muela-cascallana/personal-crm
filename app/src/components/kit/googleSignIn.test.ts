@@ -126,4 +126,13 @@ describe("issue 58: Google sign-in's refusals in plain words", () => {
       "https://hub.example.org/",
     );
   });
+
+  it("keeps the sub-path the app is served from", () => {
+    expect(
+      googleReturnAddress("https://me.example.org", "/personal-crm/"),
+    ).toBe("https://me.example.org/personal-crm/");
+    expect(
+      googleReturnAddress("https://me.example.org", "/personal-crm/index.html"),
+    ).toBe("https://me.example.org/personal-crm/");
+  });
 });

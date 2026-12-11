@@ -20,8 +20,10 @@ export const GOOGLE_FAILED =
 export const GOOGLE_UNREACHABLE =
   "The hub's sign-in service did not answer. Check your connection and try again.";
 
-// Where Google sign-in comes back to: the hub's own address.
-export const googleReturnAddress = (origin: string) => `${origin}/`;
+// Where Google sign-in comes back to: the hub's own address, including the
+// sub-path when the app is served from one (GitHub Pages: /<repo>/).
+export const googleReturnAddress = (origin: string, pathname = "/") =>
+  `${origin}${pathname.replace(/[^/]*$/, "") || "/"}`;
 
 type Where = { pathname: string; search: string; hash: string };
 
