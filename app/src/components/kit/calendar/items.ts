@@ -1,24 +1,22 @@
-// Issue 99: what the calendar shows. Follow-ups come from the view follow_ups;
-// interviews from touches with the status scheduled, whose next_due is the
-// interview date. Pure, so the rules read in one place.
+// What the calendar shows: next steps with a due date (one per person per
+// project, from the view project_board) and meetings. Pure, so the rules
+// read in one place.
 import type { Identifier } from "ra-core";
 
-import type { FollowUp, Person, Touch } from "../people/types";
+import type { Meeting } from "../meetings/types";
+import { personName, type BoardRow } from "../projects/types";
 
 export type CalendarItem = {
   key: string;
-  contactId: Identifier;
-  personCode: string;
+  // where the entry links to
+  to: string;
+  projectId: Identifier | null;
   name: string;
-  nextStep: string;
-  ownerId: Identifier | null;
-  // YYYY-MM-DD, or null for a follow-up with no date
+  detail: string;
+  // YYYY-MM-DD in the viewer's zone, or null for a next step with no date
   due: string | null;
-  kind: "follow-up" | "interview";
+  kind: "next-step" | "meeting";
 };
-
-const nameOf = (person?: Person) =>
-  person ? [person.first_name, person.last_name].filter(Boolean).join(" ") : "";
 
 export const dayKey = (date: Date) => {
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -26,54 +24,36 @@ export const dayKey = (date: Date) => {
 };
 
 export const buildItems = (
-  followUps: FollowUp[],
-  touches: Touch[],
-  people: Person[],
+  rows: BoardRow[],
+  meetings: Meeting[],
 ): CalendarItem[] => {
-  const byId = new Map(people.map((person) => [person.id, person]));
   const items: CalendarItem[] = [];
-  const seenTouches = new Set<Identifier>();
-  for (const row of followUps) {
-    const person = byId.get(row.contact_id);
-    if (row.contact_note_id != null) seenTouches.add(row.contact_note_id);
+  for (const row of rows) {
+    if (!row.next_step) continue;
     items.push({
-      key: `f-${row.id}`,
-      contactId: row.contact_id,
-      personCode: row.person_code ?? person?.person_code ?? "",
-      name: nameOf(person),
-      nextStep: row.next_step ?? "",
-      ownerId: row.owner_id ?? null,
+      key: `n-${row.id}`,
+      to: `/contacts/${row.contact_id}/show`,
+      projectId: row.project_id,
+      name: personName(row),
+      detail: row.next_step,
       due: row.next_due ? row.next_due.slice(0, 10) : null,
-      kind: "follow-up",
+      kind: "next-step",
     });
   }
-  for (const touch of touches) {
-    if (touch.status !== "scheduled" || !touch.next_due) continue;
-    if (seenTouches.has(touch.id)) continue;
-    const person = byId.get(touch.contact_id);
-    // once the person is interviewed, the scheduled interview drops off
-    if (person?.status === "interviewed") continue;
+  for (const meeting of meetings) {
     items.push({
-      key: `t-${touch.id}`,
-      contactId: touch.contact_id,
-      personCode: person?.person_code ?? "",
-      name: nameOf(person),
-      nextStep: touch.next_step || "Interview",
-      ownerId: person?.sales_id ?? null,
-      due: touch.next_due.slice(0, 10),
-      kind: "interview",
+      key: `m-${meeting.id}`,
+      to: `/meetings/${meeting.id}`,
+      projectId: meeting.project_id ?? null,
+      name: meeting.title,
+      detail: meeting.people.map(personName).join(", "),
+      due: dayKey(new Date(meeting.starts_at)),
+      kind: "meeting",
     });
   }
   return items;
 };
 
-// Due before today, for a person not yet interviewed.
-export const isOverdue = (
-  item: CalendarItem,
-  today: string,
-  people: Person[],
-) =>
-  item.due != null &&
-  item.due < today &&
-  people.find((person) => person.id === item.contactId)?.status !==
-    "interviewed";
+// A next step due before today. Past meetings are not overdue.
+export const isOverdue = (item: CalendarItem, today: string) =>
+  item.kind === "next-step" && item.due != null && item.due < today;

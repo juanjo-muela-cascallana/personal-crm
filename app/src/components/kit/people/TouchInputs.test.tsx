@@ -42,7 +42,14 @@ describe("TouchInputs", () => {
 
     const channel = screen.getByRole("combobox", { name: /Channel/ });
     await expect.element(channel).toBeVisible();
-    for (const name of ["Email", "LinkedIn", "Phone", "Text message", "Intro", "In person"]) {
+    for (const name of [
+      "Email",
+      "LinkedIn",
+      "Phone",
+      "Text message",
+      "Intro",
+      "In person",
+    ]) {
       expect(channel.element().textContent).not.toContain(name);
     }
     await channel.click();

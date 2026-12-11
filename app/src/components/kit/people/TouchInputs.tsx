@@ -1,5 +1,6 @@
-// The three inputs a touch has on top of upstream's note: channel, next step
-// and its due date. Mounted inside upstream's note form (notes/NoteInputs.tsx).
+// The inputs a touch has on top of upstream's note: channel, project, next
+// step and its due date. A touch in a project moves that project's pipeline
+// (first touch: "To contact" to "Reached out") and sets its next step. Mounted inside upstream's note form (notes/NoteInputs.tsx).
 import { required } from "ra-core";
 import { useEffect } from "react";
 import { useFormContext, useFormState, useWatch } from "react-hook-form";
@@ -8,6 +9,7 @@ import { SelectInput } from "@/components/admin/select-input";
 import { TextInput } from "@/components/admin/text-input";
 import { cn } from "@/lib/utils";
 
+import { useProjects } from "../projects/useProjects";
 import { touchChannels } from "./statuses";
 
 const channelRequired = required();
@@ -17,6 +19,7 @@ export const TouchInputs = ({ className }: { className?: string }) => {
   const nextStep = useWatch({ control, name: "next_step" });
   const hasNextStep = typeof nextStep === "string" && nextStep.trim() !== "";
   const { errors } = useFormState({ control, name: "channel" });
+  const { projects } = useProjects();
 
   // A due date belongs to a next step: with none, there is none.
   useEffect(() => {
@@ -27,7 +30,7 @@ export const TouchInputs = ({ className }: { className?: string }) => {
 
   return (
     <div
-      className={cn("grid grid-cols-1 md:grid-cols-3 gap-4", className)}
+      className={cn("grid grid-cols-1 md:grid-cols-4 gap-4", className)}
       data-testid="touch-inputs"
     >
       <div>
@@ -45,6 +48,16 @@ export const TouchInputs = ({ className }: { className?: string }) => {
           </p>
         ) : null}
       </div>
+      <SelectInput
+        source="project_id"
+        label="Project"
+        choices={projects.map((project) => ({
+          id: project.id,
+          name: project.name,
+        }))}
+        emptyText="No project"
+        helperText={false}
+      />
       <TextInput source="next_step" label="Next step" helperText={false} />
       {/* not "Due date": upstream's task form on the same page has that label */}
       <DateInput

@@ -1,5 +1,5 @@
-// Issue 99: when interviews are scheduled and follow-ups are due, per
-// teammate. Read only: the hub's own data, no outside calendar.
+// The calendar: next steps and meetings by day, for all projects or one.
+// Read only: the CRM's own data, no outside calendar.
 import {
   addDays,
   addMonths,
@@ -11,7 +11,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from "date-fns";
-import { useGetIdentity, useGetList, type Identifier } from "ra-core";
+import { useGetList, type Identifier } from "ra-core";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -19,19 +19,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import MobileHeader from "@/components/atomic-crm/layout/MobileHeader";
 import { MobileContent } from "@/components/atomic-crm/layout/MobileContent";
 
-import type { FollowUp, Person, Touch } from "../people/types";
-import { useTeammates } from "../useTeammates";
+import type { Meeting } from "../meetings/types";
+import type { BoardRow } from "../projects/types";
+import { useProjects } from "../projects/useProjects";
 import { buildItems, dayKey, isOverdue, type CalendarItem } from "./items";
 
 const PER_DAY = 3;
-const OWNER_COLORS = [
-  "#2563eb",
-  "#16a34a",
-  "#c026d3",
-  "#ea580c",
-  "#0891b2",
-  "#ca8a04",
-];
 
 const all = { pagination: { page: 1, perPage: 1000 } };
 
@@ -52,43 +45,35 @@ export const Calendar = ({ today = new Date() }: { today?: Date }) => {
 };
 
 const CalendarBody = ({ today }: { today: Date }) => {
-  const { identity } = useGetIdentity();
   const isMobile = useIsMobile();
-  const { teammates, nameOf } = useTeammates();
-  const { data: followUps } = useGetList<FollowUp>("follow_ups", {
+  const { projects, byId } = useProjects();
+  const { data: rows } = useGetList<BoardRow>("project_board", {
     ...all,
-    sort: { field: "contact_id", order: "ASC" },
+    sort: { field: "next_due", order: "ASC" },
   });
-  const { data: touches } = useGetList<Touch>("contact_notes", {
+  const { data: meetings } = useGetList<Meeting>("meeting_list", {
     ...all,
-    sort: { field: "id", order: "ASC" },
-    filter: { status: "scheduled" },
-  });
-  const { data: people } = useGetList<Person>("contacts", {
-    ...all,
-    sort: { field: "id", order: "ASC" },
+    sort: { field: "starts_at", order: "ASC" },
   });
 
   const [view, setView] = useState<"month" | "week">("month");
-  const [mine, setMine] = useState(false);
+  const [project, setProject] = useState("");
   const [anchor, setAnchor] = useState(today);
 
   const items = useMemo(
-    () => buildItems(followUps ?? [], touches ?? [], people ?? []),
-    [followUps, touches, people],
+    () => buildItems(rows ?? [], meetings ?? []),
+    [rows, meetings],
   );
-  const shown = mine
-    ? items.filter((item) => item.ownerId === identity?.id)
+  const shown = project
+    ? items.filter((item) => String(item.projectId) === project)
     : items;
 
-  const colorOf = (ownerId: Identifier | null) => {
-    const index = teammates.findIndex((one) => one.id === ownerId);
-    return index < 0 ? "#6b7280" : OWNER_COLORS[index % OWNER_COLORS.length];
-  };
+  const colorOf = (projectId: Identifier | null) =>
+    byId.get(String(projectId))?.color ?? "#6b7280";
 
   const todayKey = dayKey(today);
   const overdue = shown
-    .filter((item) => isOverdue(item, todayKey, people ?? []))
+    .filter((item) => isOverdue(item, todayKey))
     .sort((a, b) => (a.due! < b.due! ? -1 : 1));
   const noDate = shown.filter((item) => item.due == null);
   const byDay = new Map<string, CalendarItem[]>();
@@ -110,15 +95,17 @@ const CalendarBody = ({ today }: { today: Date }) => {
   const entry = (item: CalendarItem) => (
     <Link
       key={item.key}
-      to={`/contacts/${item.contactId}/show`}
+      to={item.to}
       className="block truncate rounded px-1 text-xs hover:bg-muted"
-      style={{ borderLeft: `3px solid ${colorOf(item.ownerId)}` }}
-      title={`${item.personCode} ${item.name}: ${item.nextStep} (${nameOf(item.ownerId)})`}
+      style={{ borderLeft: `3px solid ${colorOf(item.projectId)}` }}
+      title={`${item.kind === "meeting" ? "Meeting: " : ""}${item.name}: ${item.detail}`}
     >
-      <span className="font-mono">{item.personCode}</span>{" "}
-      <span>{item.name}</span>
+      <span className={item.kind === "meeting" ? "font-semibold" : ""}>
+        {item.kind === "meeting" ? "◆ " : ""}
+        {item.name}
+      </span>
       <span className="block truncate text-muted-foreground">
-        {item.nextStep}
+        {item.detail}
       </span>
     </Link>
   );
@@ -128,20 +115,19 @@ const CalendarBody = ({ today }: { today: Date }) => {
       <div className="flex flex-wrap items-center gap-2">
         {!isMobile && <h1 className="text-xl font-semibold">Calendar</h1>}
         <div className="ml-auto flex flex-wrap gap-1">
-          <Button
-            size="sm"
-            variant={mine ? "outline" : "default"}
-            onClick={() => setMine(false)}
+          <select
+            className="border rounded px-2 text-sm bg-background"
+            value={project}
+            onChange={(event) => setProject(event.target.value)}
+            aria-label="Project"
           >
-            Team
-          </Button>
-          <Button
-            size="sm"
-            variant={mine ? "default" : "outline"}
-            onClick={() => setMine(true)}
-          >
-            Mine
-          </Button>
+            <option value="">All projects</option>
+            {projects.map((one) => (
+              <option key={one.id} value={String(one.id)}>
+                {one.name}
+              </option>
+            ))}
+          </select>
           <Button
             size="sm"
             variant={view === "month" ? "default" : "outline"}

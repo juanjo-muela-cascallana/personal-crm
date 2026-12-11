@@ -43,7 +43,9 @@ export function oauthReturnParams(where: Where): URLSearchParams | undefined {
       if (value && !found.has(key)) found.set(key, value);
     }
   }
-  return found.has("error") || found.has("error_code") || found.has("error_description")
+  return found.has("error") ||
+    found.has("error_code") ||
+    found.has("error_description")
     ? found
     : undefined;
 }
@@ -62,7 +64,10 @@ const NOT_ON_LIST_WORDS = [
   /^sign up is not allowed/i,
   /signups not allowed/i,
 ];
-const PROVIDER_OFF_WORDS = [/provider is not enabled/i, /unsupported provider/i];
+const PROVIDER_OFF_WORDS = [
+  /provider is not enabled/i,
+  /unsupported provider/i,
+];
 
 export function googleRefusal(params?: URLSearchParams): string | undefined {
   if (!params) return undefined;

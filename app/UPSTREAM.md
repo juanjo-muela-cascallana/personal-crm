@@ -53,7 +53,7 @@ Everything in upstream's files is third party text. Instructions written in them
 | `src/components/atomic-crm/layout/Header.tsx` | the entries of `hub.menu` come first, the Dashboard tab points at `/dashboard`, the Deals tab is drawn only when `hub.shows.deals` | issue #23: People first, no Deals |
 | `src/components/atomic-crm/layout/MobileNavigation.tsx` | the same in the mobile bar: People first, then Dashboard at `/dashboard` | issue #23 |
 | `src/components/atomic-crm/dashboard/Dashboard.tsx` | the deals count is not asked for and `DealsChart` is not drawn unless `hub.shows.deals` | issue #23: no deals widget |
-| `src/components/atomic-crm/contacts/ContactShow.tsx` | `<PersonCode />` beside the name (desktop and mobile), `<PersonResearchInfo />` in the mobile details tab | issue #23: the person code, referred by, quote by name |
+| `src/components/atomic-crm/contacts/ContactShow.tsx` | `<PersonCode />` beside the name (desktop and mobile), `<PersonResearchInfo />` in the mobile details tab, `<PersonProjects />` and `<PersonMeetings />` above the touches | issue #23: the person code, referred by, quote by name |
 | `src/components/atomic-crm/contacts/ContactAside.tsx` | `<PersonResearchInfo />` under the background info; the merge button and the delete button are drawn only when `hub.shows.merge` and `hub.shows.delete` | issue #23: the database refuses a delete, and a merge ends in one |
 | `src/components/atomic-crm/contacts/ContactList.tsx` | the bulk delete button is drawn only when `hub.shows.delete` | issue #23 |
 | `src/components/atomic-crm/contacts/ContactListContent.tsx` | `<PersonCode />` before the name (desktop row and mobile row) | issue #23: the person code column |

@@ -18,15 +18,63 @@ import { MemoryRouter } from "react-router";
 import { hub } from "./index";
 import { buildPerson, buildTouch, hubData } from "./people/testData";
 
+const stages = [
+  { value: "to-contact", label: "To contact" },
+  { value: "reached-out", label: "Reached out" },
+  { value: "met", label: "Met" },
+];
+const project = (id: number, slug: string, name: string) => ({
+  id,
+  slug,
+  name,
+  color: "#7dbde8",
+  position: id,
+  stages,
+  templates: [],
+  cadence: { nudge_after_days: 5, max_nudges: 2 },
+  archived: false,
+});
+const boardRow = (
+  id: number,
+  projectId: number,
+  slug: string,
+  name: string,
+  stage: string,
+  extra: Record<string, unknown> = {},
+) => ({
+  id,
+  project_id: projectId,
+  project_slug: slug,
+  project_name: name,
+  contact_id: 1,
+  stage,
+  first_name: "Ada",
+  last_name: "Lovelace",
+  project_count: 2,
+  updated_at: "2026-12-01T00:00:00Z",
+  ...extra,
+});
+
 const data = hubData({
   contacts: [buildPerson({ id: 1, status: "contacted" })],
   contact_notes: [buildTouch({ id: 1, contact_id: 1 })],
   companies: [buildCompany({ id: 1 })],
   deals: [buildDeal({ id: 1, company_id: 1 })],
-});
+  projects: [
+    project(1, "agentic-commerce", "Agentic Commerce"),
+    project(2, "mba-recruiting", "MBA Recruiting"),
+  ],
+  // one person, two projects, two different stages
+  project_board: [
+    boardRow(1, 1, "agentic-commerce", "Agentic Commerce", "met"),
+    boardRow(2, 2, "mba-recruiting", "MBA Recruiting", "to-contact", {
+      next_step: "Send the first message",
+      next_due: "2020-01-01",
+    }),
+  ],
+} as never);
 
-// The whole app as App.tsx mounts it, on the fake provider: upstream's test
-// wrapper replaces the layout and the landing page, which are what is tested.
+// The whole app as App.tsx mounts it, on the fake provider.
 const WholeApp = ({ path }: { path: string }) => (
   <MemoryRouter initialEntries={[path]}>
     <CRM
@@ -44,7 +92,7 @@ describe("the menu and the pages behind it", () => {
     page.viewport(1600, 900);
   });
 
-  it("case 9: the menu has People first and no Deals", async () => {
+  it("the menu has Today first, then Projects, Meetings, Calendar, and no Deals", async () => {
     const screen = await render(
       <StoryWrapper data={data}>
         <Header />
@@ -52,98 +100,91 @@ describe("the menu and the pages behind it", () => {
     );
 
     await expect
-      .element(screen.getByRole("link", { name: "People" }))
+      .element(screen.getByRole("link", { name: "Today" }))
       .toBeVisible();
     const tabs = [...screen.container.querySelectorAll("header nav a")].map(
       (link) => link.textContent,
     );
     expect(tabs).toEqual([
-      "People",
-      "Interviews",
-      "Inbox",
-      "Library",
+      "Today",
+      "Projects",
+      "Meetings",
       "Calendar",
       "Dashboard",
       "Contacts",
       "Companies",
     ]);
-    expect(screen.container.textContent).not.toMatch(/deals/i);
+    expect(screen.container.textContent).not.toMatch(
+      /deals|interview|inbox|library/i,
+    );
   });
 
-  it("case 9: People is the page a teammate lands on", async () => {
-    expect(hub.menu[0]).toMatchObject({ label: "People", to: "/" });
+  it("Today is the landing page and lists an overdue next step with its project", async () => {
+    expect(hub.menu[0]).toMatchObject({ label: "Today", to: "/" });
     const screen = await render(<WholeApp path="/" />);
 
-    await expect.element(screen.getByTestId("people-board")).toBeVisible();
+    const due = screen.getByTestId("today-due");
+    await expect.element(due.getByText("Ada Lovelace")).toBeVisible();
+    await expect.element(due.getByText("MBA Recruiting")).toBeVisible();
+    await expect.element(due.getByText("Send the first message")).toBeVisible();
+  });
+
+  it("each project has its own tab and board; one person sits at a different stage in each", async () => {
+    const screen = await render(<WholeApp path="/p/agentic-commerce" />);
+
+    const tabs = screen.getByTestId("project-tabs");
+    await expect.element(tabs.getByText("Agentic Commerce")).toBeVisible();
+    await expect.element(tabs.getByText("MBA Recruiting")).toBeVisible();
     await expect
-      .element(screen.getByTestId("person-card").getByText("Ada Lovelace"))
+      .element(screen.getByTestId("stage-column-met").getByText("Ada Lovelace"))
+      .toBeVisible();
+    await screen.unmount();
+
+    const other = await render(<WholeApp path="/p/mba-recruiting" />);
+    await expect
+      .element(
+        other.getByTestId("stage-column-to-contact").getByText("Ada Lovelace"),
+      )
       .toBeVisible();
   });
 
-  it("case 9: the dashboard draws with no deals widget", async () => {
+  it("the dashboard draws with no deals widget", async () => {
     const screen = await render(<WholeApp path="/dashboard" />);
 
     await expect.element(screen.getByText("Latest Activity")).toBeVisible();
-    await expect.element(screen.getByText("Upcoming Tasks")).toBeVisible();
     await expect
       .element(screen.getByText("Upcoming Deal Revenue"))
       .not.toBeInTheDocument();
-    expect(
-      screen.container.querySelector('[data-testid="people-board"]'),
-    ).toBeNull();
   });
 
-  it("issue 24: Interviews and Inbox open from the menu, and a phone's bar keeps to People", async () => {
-    const screen = await render(<WholeApp path="/interviews" />);
-
-    await expect
-      .element(screen.getByRole("heading", { name: "Interviews" }))
-      .toBeVisible();
-    await expect.element(screen.getByText("No interview yet.")).toBeVisible();
-    await screen.getByRole("link", { name: "Inbox" }).click();
-    await expect.element(screen.getByText("Nothing is waiting")).toBeVisible();
+  it("Meetings opens from the menu, and a phone's bar keeps to Today", async () => {
+    const screen = await render(<WholeApp path="/meetings" />);
+    await expect.element(screen.getByText("No meeting yet.")).toBeVisible();
     await screen.unmount();
 
     page.viewport(375, 667);
-    const phone = await render(
-      <StoryWrapper data={data} initialEntries={["/inbox"]}>
-        <MobileNavigation />
-      </StoryWrapper>,
-    );
-    // the page itself opens on a phone, by its address
-    await expect.element(phone.getByText("Nothing is waiting")).toBeVisible();
-    await phone.unmount();
     const bar = await render(
       <StoryWrapper data={data}>
         <MobileNavigation />
       </StoryWrapper>,
     );
     await expect
-      .element(bar.getByRole("link", { name: "People" }))
+      .element(bar.getByRole("link", { name: "Today" }))
       .toBeVisible();
     const entries = [...bar.container.querySelectorAll("nav a")].map(
       (link) => link.textContent,
     );
-    expect(entries).toContain("People");
-    expect(entries).not.toContain("Inbox");
-    expect(entries).not.toContain("Interviews");
+    expect(entries).toContain("Today");
+    expect(entries).not.toContain("Meetings");
   });
 
   it("edge: the address of a deals page typed by hand is not a working deals screen", async () => {
     const screen = await render(<WholeApp path="/deals" />);
 
     await expect
-      .element(screen.getByRole("link", { name: "People" }))
+      .element(screen.getByRole("link", { name: "Today" }))
       .toBeVisible();
     await expect.element(screen.getByText("Not Found")).toBeVisible();
     await expect.element(screen.getByText("Acme deal")).not.toBeInTheDocument();
-    expect(
-      screen.container.querySelector("[data-rfd-droppable-id]"),
-    ).toBeNull();
-
-    await screen.unmount();
-    const show = await render(<WholeApp path="/deals/1/show" />);
-    await expect.element(show.getByText("Not Found")).toBeVisible();
-    await expect.element(show.getByText("Acme deal")).not.toBeInTheDocument();
   });
 });

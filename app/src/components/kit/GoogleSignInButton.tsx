@@ -66,10 +66,12 @@ export const GoogleSignInButton = () => {
     }
     const { error } = await getSupabaseClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: googleReturnAddress(
+      options: {
+        redirectTo: googleReturnAddress(
           window.location.origin,
           window.location.pathname,
-        ) },
+        ),
+      },
     });
     if (error) {
       setPending(false);
@@ -88,7 +90,9 @@ export const GoogleSignInButton = () => {
         disabled={pending}
       >
         Sign in with Google
-        {pending ? <Spinner className="size-4" data-icon="inline-start" /> : null}
+        {pending ? (
+          <Spinner className="size-4" data-icon="inline-start" />
+        ) : null}
       </Button>
       {sentence ? (
         <p role="status" className="text-sm text-center text-muted-foreground">

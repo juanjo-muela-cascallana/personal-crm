@@ -33,12 +33,13 @@ import { Avatar } from "./Avatar";
 import { ContactAside } from "./ContactAside";
 import { useTrackRecentContact } from "./useRecentContacts";
 import { MobileBackButton } from "../misc/MobileBackButton";
-// team hub: the person code beside the name, what the hub knows of a person,
-// and the person's interviews above the timeline of touches.
+// personal CRM: the person code beside the name, what the CRM knows of a
+// person, and the person's projects and meetings above the timeline of touches.
 import {
   CategoryChip,
   PersonCode,
-  PersonInterviews,
+  PersonMeetings,
+  PersonProjects,
   PersonResearchInfo,
 } from "@/components/kit";
 
@@ -189,7 +190,8 @@ const ContactShowContentMobile = () => {
           </TabsList>
 
           <TabsContent value="notes" className="mt-2">
-            <PersonInterviews className="mb-4" />
+            <PersonProjects className="mb-4" />
+            <PersonMeetings className="mb-4" />
             <InfiniteListBase
               resource="contact_notes"
               filter={{ contact_id: record.id }}
@@ -323,7 +325,8 @@ const ContactShowContent = () => {
                 </ReferenceField>
               </div>
             </div>
-            <PersonInterviews className="mt-4" />
+            <PersonProjects className="mt-4" />
+            <PersonMeetings className="mt-4" />
             <InfiniteListBase
               resource="contact_notes"
               filter={{ contact_id: record.id }}

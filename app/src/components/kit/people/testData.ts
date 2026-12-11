@@ -95,24 +95,15 @@ export const hubData = (data: HubData = {}): Partial<Db> =>
   ({
     sales: teammates,
     follow_ups: [],
-    interviews: [],
-    interview_hypotheses: [],
-    interview_transcripts: [],
-    call_inbox: [],
-    library_pages: [],
-    category_tally: [],
+    projects: [],
+    project_people: [],
+    project_board: [],
+    meetings: [],
+    meeting_people: [],
+    meeting_list: [],
     ...data,
   }) as unknown as Partial<Db>;
 
 // A fake provider on the same data, for a test that wraps one method.
 export const hubDataProvider = (data: HubData = {}) =>
   createDataProvider({ db: createCrmDb(hubData(data)), silent: true });
-
-// One row of the view category_tally (issue 97).
-export const buildTallyRow = (
-  id: number,
-  category: string,
-  interviewed = 0,
-  scheduled = 0,
-  contacted_or_later = 0,
-) => ({ id, category, interviewed, scheduled, contacted_or_later });

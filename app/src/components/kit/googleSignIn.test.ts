@@ -62,7 +62,11 @@ describe("issue 58: Google sign-in's refusals in plain words", () => {
       "error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed+for+this+instance";
     expect(
       googleRefusal(
-        oauthReturnParams({ pathname: "/", search: `?${query}`, hash: "#/login" }),
+        oauthReturnParams({
+          pathname: "/",
+          search: `?${query}`,
+          hash: "#/login",
+        }),
       ),
     ).toBe(GOOGLE_NOT_ON_LIST);
     expect(
@@ -108,7 +112,8 @@ describe("issue 58: Google sign-in's refusals in plain words", () => {
     expect(
       withoutOAuthError({
         pathname: "/",
-        search: "?error=access_denied&error_code=signup_disabled&error_description=x&keep=1",
+        search:
+          "?error=access_denied&error_code=signup_disabled&error_description=x&keep=1",
         hash: "#/login",
       }),
     ).toBe("/?keep=1#/login");

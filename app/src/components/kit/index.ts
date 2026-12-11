@@ -1,20 +1,18 @@
-// The one place the hub's own screens and menu entries are registered.
+// The one place the CRM's own screens and menu entries are registered.
 // Upstream's root, header and mobile bar read this; see app/UPSTREAM.md for
 // every upstream file that was edited to mount something from this folder.
 import type { ComponentType } from "react";
 
 import { Calendar } from "./calendar/Calendar";
-import { Inbox } from "./inbox/Inbox";
-import { InboxCount } from "./inbox/InboxCount";
-import { InterviewList } from "./interviews/InterviewList";
-import { InterviewPage } from "./interviews/InterviewPage";
-import { Library } from "./library/Library";
-import { PeopleBoard } from "./people/PeopleBoard";
+import { MeetingCreate, MeetingList, MeetingPage } from "./meetings/Meetings";
+import { ProjectBoard, ProjectsHome } from "./projects/ProjectBoard";
+import { ProjectSettings } from "./projects/ProjectSettings";
+import { Today } from "./today/Today";
 
 type MenuEntry = {
   label: string;
   to: string;
-  // drawn beside the label, for example the number of recordings waiting
+  // drawn beside the label, for example a count
   Count?: ComponentType;
   // whether the entry is also on the phone's bottom bar, which has no room
   // for more than one of ours
@@ -22,18 +20,16 @@ type MenuEntry = {
 };
 
 const menu: MenuEntry[] = [
-  { label: "People", to: "/", phone: true },
-  { label: "Interviews", to: "/interviews" },
-  { label: "Inbox", to: "/inbox", Count: InboxCount },
-  // issue 95: hypotheses, research, competition and diagrams
-  { label: "Library", to: "/library" },
-  // issue 99: scheduled interviews and due follow-ups
+  { label: "Today", to: "/", phone: true },
+  // one tab per project, inside the page
+  { label: "Projects", to: "/p" },
+  { label: "Meetings", to: "/meetings" },
   { label: "Calendar", to: "/calendar" },
 ];
 
 export const hub = {
-  // The page a teammate lands on after sign-in, at "/".
-  Landing: PeopleBoard,
+  // The page you land on after sign-in, at "/".
+  Landing: Today,
   // Upstream's dashboard moved here to make room.
   dashboardPath: "/dashboard",
   // Menu entries, shown before upstream's own.
@@ -51,28 +47,27 @@ export const hub = {
   // The pages of our own screens, mounted by upstream's root in both the
   // desktop and the phone app.
   routes: [
-    { path: "/interviews", Page: InterviewList },
-    { path: "/interviews/:id/show", Page: InterviewPage },
-    { path: "/inbox", Page: Inbox },
-    { path: "/library", Page: Library },
-    { path: "/library/:section", Page: Library },
+    { path: "/p", Page: ProjectsHome },
+    { path: "/p/:slug", Page: ProjectBoard },
+    { path: "/p/:slug/settings", Page: ProjectSettings },
+    { path: "/meetings", Page: MeetingList },
+    { path: "/meetings/new", Page: MeetingCreate },
+    { path: "/meetings/:id", Page: MeetingPage },
     { path: "/calendar", Page: Calendar },
   ],
-  // What upstream offers that the hub does not. The database refuses every
-  // delete (a person leaves by the status do-not-contact) and a merge deletes
-  // a person; deals are not used.
+  // What upstream offers that this CRM does not. A person is never deleted
+  // (they leave a project instead); deals are not used.
   shows: {
     delete: false,
     merge: false,
     deals: false,
-    // issue 40 item 14: no file is attached to a touch; the database refuses
-    // a new attachment and the bucket is private.
+    // no file is attached to a touch; the database refuses a new attachment
     attachments: false,
   },
 };
 
-export { PersonInterviews } from "./interviews/PersonInterviews";
-export { PeopleBoard } from "./people/PeopleBoard";
+export { PersonMeetings } from "./meetings/Meetings";
+export { PersonProjects } from "./projects/PersonProjects";
 export { PersonCode } from "./people/PersonCode";
 export {
   PersonCreateBase,
