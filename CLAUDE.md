@@ -15,19 +15,26 @@ This repo is **public**. Never write a real person's name, email, phone, LinkedI
 - `relationships`: `from_contact_id`, `to_contact_id`, `type` (`introduced_by`: from was introduced by to; `knows`). View `person_links` shows both directions per person.
 - `meetings` and `meeting_people`: a meeting has a title, `starts_at`, an optional project, a `granola_url` and a `summary`.
 - Views: `project_board` (memberships with person fields), `meeting_list` (meetings with their people).
-- `audit_log`: every insert, update and delete on these tables, with old and new rows.
+- `audit_log`: every insert, update and delete on these tables, with old and new rows; `via = 'bot'` and `actor_handle` = the key's name for API calls. `undo_change(audit_id)` reverses one change; `undone_changes` records it.
+- Bot keys: `hub_private.api_keys` (hash only). Made, listed and revoked on the app's Bots page (`create_api_key`, `list_api_keys`, `revoke_api_key`).
+
+## The CRM API (crm-api): how Claude and the bots read and write
+
+All agent reads and writes go through the Edge Function `crm-api`, never straight to the tables. It checks the key, applies the rules (dedupe, stages, cadence) and logs every change under the key's name, so the owner can undo it on the Activity page.
+
+- REST: `POST https://<project>.supabase.co/functions/v1/crm-api/v1/<action>` with a JSON body. `GET .../crm-api/v1` lists the actions and their arguments.
+- MCP: `https://<project>.supabase.co/functions/v1/crm-api/mcp` (streamable HTTP, JSON responses).
+- Header: `Authorization: Bearer <key>`. Claude's key is in `~/.supabase/crm-claude-key` (scopes read, write, admin). Read it into a variable; never print it, never commit it. The project address is the `SUPABASE_URL` GitHub Secret; ask the owner if you do not have it, and never write it into a file in this repo.
+- Actions: `get_projects`, `search_people`, `get_person`, `list_due` (read); `upsert_person`, `add_to_project`, `move_stage`, `set_next_step`, `log_touch`, `add_meeting`, `link_granola`, `add_relationship` (write); `create_project` (admin). The descriptions are in `app/supabase/functions/crm-api/tools.ts`; the rules are in `public.crm_api()` (`app/supabase/migrations/*_crm_api.sql`).
+- Always call `get_projects` first and follow the project's `strategy`. Search before you add. `upsert_person` matches by LinkedIn URL, then email, and only fills empty fields. Give `external_ref` on `log_touch` so a message is never logged twice. Never invent contact details.
 
 ## Add a new project tab (agent task)
 
-When the user asks for a new tab, insert one row into `projects`. Pick a lowercase slug (`^[a-z][a-z0-9-]{1,40}$`), the next `position`, and a color. Use the default stages unless the user names others. Ask for a short description and a strategy if the user did not give them. No code change and no deploy are needed: the tab appears at once.
+When the user asks for a new tab, call `create_project` with `name`, a short `description` and a `strategy` (ask the user for them if they were not given). Use the default stages unless the user names others. No code change and no deploy are needed: the tab appears at once.
 
-```sql
-insert into public.projects (slug, name, description, color, position)
-values ('new-slug', 'New Project', 'One line on what it is for.', '#7dbde8',
-        (select coalesce(max(position), 0) + 1 from public.projects));
-```
+## Deploying database and function changes
 
-Until the `crm-api` function exists (stage 4), run SQL through the Supabase Management API with the access token in `~/.supabase/access-token` (never print the token).
+Migrations in `app/supabase/migrations/` are applied to the live project through the Supabase Management API with the token in `~/.supabase/access-token` (never print it). The Edge Function is deployed with `npx supabase functions deploy crm-api --project-ref <ref> --no-verify-jwt --use-api --yes` and `SUPABASE_ACCESS_TOKEN` set from that file, after the owner approves the change.
 
 ## Git
 

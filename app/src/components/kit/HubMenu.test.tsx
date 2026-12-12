@@ -110,6 +110,7 @@ describe("the menu and the pages behind it", () => {
       "Projects",
       "Meetings",
       "Calendar",
+      "Activity",
       "Dashboard",
       "Contacts",
       "Companies",

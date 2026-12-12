@@ -3,6 +3,7 @@
 // every upstream file that was edited to mount something from this folder.
 import type { ComponentType } from "react";
 
+import { Activity, Bots } from "./activity/Activity";
 import { Calendar } from "./calendar/Calendar";
 import { MeetingCreate, MeetingList, MeetingPage } from "./meetings/Meetings";
 import { ProjectBoard, ProjectsHome } from "./projects/ProjectBoard";
@@ -25,6 +26,8 @@ const menu: MenuEntry[] = [
   { label: "Projects", to: "/p" },
   { label: "Meetings", to: "/meetings" },
   { label: "Calendar", to: "/calendar" },
+  // every change, with undo; bot keys from there
+  { label: "Activity", to: "/activity" },
 ];
 
 export const hub = {
@@ -54,6 +57,8 @@ export const hub = {
     { path: "/meetings/new", Page: MeetingCreate },
     { path: "/meetings/:id", Page: MeetingPage },
     { path: "/calendar", Page: Calendar },
+    { path: "/activity", Page: Activity },
+    { path: "/bots", Page: Bots },
   ],
   // What upstream offers that this CRM does not. A person is never deleted
   // (they leave a project instead); deals are not used.
