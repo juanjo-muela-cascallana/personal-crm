@@ -46,7 +46,11 @@ Migrations in `app/supabase/migrations/` are applied to the live project through
 
 ## Skills
 
-- `/crm-setup`: crm-kit's original setup walk-through (to be replaced by a personal setup in stage 5).
-- `/crm-outreach`: crm-kit's outreach logging through `scripts/hub.py` (to be replaced in stage 5).
+- `/crm-new-project`: add a new project tab (name, description, strategy, stages).
+- `/crm-load-people`: load people into a project from a list, a sheet or a page, with dedupe.
+- `/crm-status`: what is due, overdue or waiting for a nudge; log what the user did.
+- `/crm-meetings`: match Granola meetings to CRM people and attach the links.
 - `/crm-ticket`: write a change to the system as issues.
 - `/crm-router`: hand queued issues to workers and check their work.
+
+`scripts/crm.py` is the command line for the CRM API that these skills use. `scripts/hub.py` is crm-kit's older client and is not used.

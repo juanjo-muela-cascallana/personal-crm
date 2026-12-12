@@ -11,7 +11,14 @@ It started from [crm-kit](https://github.com/yitzybitzyspider/crm-kit), which is
 - **Person page:** contact details, every project with its stage, priority and next step, meetings, and the log of touches.
 - **Meetings:** date, people, project, a short summary and a link to the Granola notes.
 - **Calendar:** next steps and meetings by day, for all projects or one.
-- **Activity log:** every change by you, Claude or a bot is recorded in `audit_log` with its old and new values.
+- **Activity:** every change by you, Claude or a bot, with **Undo**.
+- **Bot keys and API:** `crm-api` serves the CRM as REST and as an MCP server, so xAI Grok bots and Claude can read and update it. Each bot has its own key.
+- **Outreach tools:** message templates and a follow-up cadence per tab, automatic nudges, and connections between people (introduced by, knows).
+
+## Guides
+
+- [User guide](docs/USER_GUIDE.md): daily use, Claude commands, undo, keys and rotation.
+- [Grok Bot setup](docs/GROK_BOTS.md): connect Grok Bot and run the five bots (email, LinkedIn, tracker, contact adder, Granola matcher).
 
 ## Where things live
 
@@ -28,7 +35,7 @@ This repo is public. Real names, emails, organizations, notes and meetings must 
 
 ## Add a project tab
 
-A tab is a row in the `projects` table, so adding one needs no code change. Ask Claude: "add a new CRM tab called X". See `CLAUDE.md`.
+A tab is a row in the `projects` table, so adding one needs no code change. Ask Claude: "add a new CRM tab called X" (`/crm-new-project`). See `CLAUDE.md`.
 
 ## Database changes
 
