@@ -9,7 +9,7 @@ This repo is **public**. Never write a real person's name, email, phone, LinkedI
 ## Data model (Supabase)
 
 - `projects`: one row per tab. `slug`, `name`, `description`, `color`, `position`, `stages` (JSON array of `{value, label, color}`), `templates`, `cadence` (`{nudge_after_days, max_nudges}`), `strategy` (free text that agents read before they load or contact people), `archived`.
-- `contacts`: one row per person, global. The database refuses a second person with the same folded name or the same first contact detail (email, LinkedIn or phone); the refusal names the person already on file.
+- `contacts`: one row per person, global. The database refuses a second person with the same first contact detail (email, LinkedIn or phone). Two people may share a name only when both have a contact detail and the details differ. Each refusal names the person already on file.
 - `project_people`: a person's place in one project: `stage` (must be one of the project's stages), `priority` (1-3), `source`, `notes`, `next_step`, `next_due`, `nudge_count`, `last_touch_at`. Unique per (project, person).
 - `contact_notes`: touches (the outreach log). `project_id` links a touch to a project. A touch in a project moves a person from the first stage to the second, and copies its next step onto the membership.
 - `meetings` and `meeting_people`: a meeting has a title, `starts_at`, an optional project, a `granola_url` and a `summary`.
