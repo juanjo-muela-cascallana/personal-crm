@@ -18,7 +18,7 @@ It started from [crm-kit](https://github.com/yitzybitzyspider/crm-kit), which is
 ## Guides
 
 - [User guide](docs/USER_GUIDE.md): daily use, Claude commands, undo, keys and rotation.
-- [Grok Bot setup](docs/GROK_BOTS.md): connect Grok Bot and run the five bots (email, LinkedIn, tracker, contact adder, Granola matcher).
+- [Grok Bot squad](docs/GROK_BOTS.md): the seven-bot squad (CRM Manager, Email, LinkedIn, Meetings, CRM Action, Contact, Log) and its setup; [the generator prompt](docs/GROK_SQUAD_PROMPT.md).
 
 ## Where things live
 

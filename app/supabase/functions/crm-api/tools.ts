@@ -64,6 +64,16 @@ export const tools: Tool[] = [
     }),
   },
   {
+    name: "list_changes",
+    scope: "read",
+    description:
+      "What changed in the CRM since a time (default: the last 24 hours), for all projects or one: who made each change (you, claude, or bot:<name>), the person, stage moves, next steps, touches and meetings. Use it for logs and to check that requested changes were made.",
+    inputSchema: schema({
+      since: { type: "string", description: "ISO date-time" },
+      project,
+    }),
+  },
+  {
     name: "upsert_person",
     scope: "write",
     description:
@@ -76,13 +86,17 @@ export const tools: Tool[] = [
         linkedin_url: { type: "string" },
         title: { type: "string", description: "Role or job title." },
         company: { type: "string", description: "Organization name." },
-        background: { type: "string", description: "Short notes on who they are." },
+        background: {
+          type: "string",
+          description: "Short notes on who they are.",
+        },
         project,
         stage: { type: "string", description: "A stage value of the project." },
         priority: { type: "integer", enum: [1, 2, 3] },
         source: {
           type: "string",
-          description: "Where this lead came from, for example 'Haas alumni list'.",
+          description:
+            "Where this lead came from, for example 'Haas alumni list'.",
         },
         notes: { type: "string", description: "Notes for this project." },
       },
@@ -146,7 +160,15 @@ export const tools: Tool[] = [
         project,
         channel: {
           type: "string",
-          enum: ["email", "linkedin", "phone", "text", "intro", "in-person", "other"],
+          enum: [
+            "email",
+            "linkedin",
+            "phone",
+            "text",
+            "intro",
+            "in-person",
+            "other",
+          ],
         },
         summary: { type: "string", description: "What was said or sent." },
         date: { type: "string", description: "ISO date-time; default now." },
@@ -209,10 +231,43 @@ export const tools: Tool[] = [
     ),
   },
   {
-    name: "create_project",
+    name: "update_project",
     scope: "admin",
     description:
-      "Add a new project tab. Needs a key with the admin scope.",
+      "Change a project's message templates, strategy, description or follow-up cadence. Templates are merged by name (same name = replaced) unless mode is 'replace'. Template bodies may use {first_name}, {last_name}, {name}, {title} and {company}. Needs a key with the admin scope.",
+    inputSchema: schema(
+      {
+        project,
+        templates: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string" },
+              channel: { type: "string", enum: ["email", "linkedin", "text"] },
+              body: { type: "string" },
+            },
+            required: ["name", "body"],
+          },
+        },
+        mode: { type: "string", enum: ["merge", "replace"] },
+        strategy: { type: "string" },
+        description: { type: "string" },
+        cadence: {
+          type: "object",
+          properties: {
+            nudge_after_days: { type: "integer" },
+            max_nudges: { type: "integer" },
+          },
+        },
+      },
+      ["project"],
+    ),
+  },
+  {
+    name: "create_project",
+    scope: "admin",
+    description: "Add a new project tab. Needs a key with the admin scope.",
     inputSchema: schema(
       {
         name: { type: "string" },

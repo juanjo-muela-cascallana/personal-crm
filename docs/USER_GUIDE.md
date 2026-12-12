@@ -16,12 +16,13 @@
 | "Load these people into MBA Recruiting: …" | `/crm-load-people` shows a preview, then adds the people with dedupe. |
 | "What is due in the CRM?" | `/crm-status` lists overdue and due items and logs what you did. |
 | "Link my Granola meetings from this week" | `/crm-meetings` matches the meetings to people and attaches the links. |
+| "Write the outreach templates for Nova Robotics" | `/crm-templates` drafts them in your writing style, shows them to you, and saves the approved ones into the tab. |
 
 Claude uses its own key (`claude`, in `~/.supabase/crm-claude-key` on your Mac). Its changes show on **Activity** as `🤖 claude`.
 
 ## Grok bots
 
-See [GROK_BOTS.md](GROK_BOTS.md) for the setup and the five bot prompts.
+See [GROK_BOTS.md](GROK_BOTS.md) for the squad design and setup, and [GROK_SQUAD_PROMPT.md](GROK_SQUAD_PROMPT.md) for the prompt that builds it.
 
 ## Undo
 

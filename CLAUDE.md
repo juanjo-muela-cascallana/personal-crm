@@ -25,7 +25,7 @@ All agent reads and writes go through the Edge Function `crm-api`, never straigh
 - REST: `POST https://<project>.supabase.co/functions/v1/crm-api/v1/<action>` with a JSON body. `GET .../crm-api/v1` lists the actions and their arguments.
 - MCP: `https://<project>.supabase.co/functions/v1/crm-api/mcp` (streamable HTTP, JSON responses).
 - Header: `Authorization: Bearer <key>`. Claude's key is in `~/.supabase/crm-claude-key` (scopes read, write, admin). Read it into a variable; never print it, never commit it. The project address is the `SUPABASE_URL` GitHub Secret; ask the owner if you do not have it, and never write it into a file in this repo.
-- Actions: `get_projects`, `search_people`, `get_person`, `list_due` (read); `upsert_person`, `add_to_project`, `move_stage`, `set_next_step`, `log_touch`, `add_meeting`, `link_granola`, `add_relationship` (write); `create_project` (admin). The descriptions are in `app/supabase/functions/crm-api/tools.ts`; the rules are in `public.crm_api()` (`app/supabase/migrations/*_crm_api.sql`).
+- Actions: `get_projects`, `search_people`, `get_person`, `list_due` (read); `list_changes` (read); `upsert_person`, `add_to_project`, `move_stage`, `set_next_step`, `log_touch`, `add_meeting`, `link_granola`, `add_relationship` (write); `create_project`, `update_project` (admin). The descriptions are in `app/supabase/functions/crm-api/tools.ts`; the rules are in `public.crm_api()` (`app/supabase/migrations/*_crm_api.sql`).
 - Always call `get_projects` first and follow the project's `strategy`. Search before you add. `upsert_person` matches by LinkedIn URL, then email, and only fills empty fields. Give `external_ref` on `log_touch` so a message is never logged twice. Never invent contact details.
 
 ## Add a new project tab (agent task)
@@ -50,6 +50,7 @@ Migrations in `app/supabase/migrations/` are applied to the live project through
 - `/crm-load-people`: load people into a project from a list, a sheet or a page, with dedupe.
 - `/crm-status`: what is due, overdue or waiting for a nudge; log what the user did.
 - `/crm-meetings`: match Granola meetings to CRM people and attach the links.
+- `/crm-templates`: write a project's outreach templates in the user's writing style and save them into the CRM.
 - `/crm-ticket`: write a change to the system as issues.
 - `/crm-router`: hand queued issues to workers and check their work.
 
