@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { refusalText } from "../hubApi";
 import { ProjectTabs } from "./ProjectTabs";
-import type { Project, Stage } from "./types";
+import type { Project, Stage, Template } from "./types";
 import { useProjects } from "./useProjects";
 
 const slugOf = (label: string) =>
@@ -50,6 +50,15 @@ const SettingsForm = ({ project }: { project: Project }) => {
   const [color, setColor] = useState(project.color);
   const [strategy, setStrategy] = useState(project.strategy ?? "");
   const [stages, setStages] = useState<Stage[]>(project.stages);
+  const [nudgeDays, setNudgeDays] = useState(
+    String(project.cadence?.nudge_after_days ?? 5),
+  );
+  const [maxNudges, setMaxNudges] = useState(
+    String(project.cadence?.max_nudges ?? 2),
+  );
+  const [templates, setTemplates] = useState<Template[]>(
+    project.templates ?? [],
+  );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -70,6 +79,13 @@ const SettingsForm = ({ project }: { project: Project }) => {
             ...stage,
             label: stage.label.trim(),
           })),
+          cadence: {
+            nudge_after_days: Math.max(0, Number(nudgeDays) || 0),
+            max_nudges: Math.max(0, Number(maxNudges) || 0),
+          },
+          templates: templates
+            .filter((one) => one.name.trim() && one.body.trim())
+            .map((one) => ({ ...one, name: one.name.trim() })),
         },
         previousData: project,
       });
@@ -153,6 +169,23 @@ const SettingsForm = ({ project }: { project: Project }) => {
             <span className="text-xs text-muted-foreground font-mono w-28 truncate">
               {stage.value}
             </span>
+            <label
+              className="flex items-center gap-1 text-xs whitespace-nowrap"
+              title="Waiting for a reply: a message logged here sets an automatic nudge"
+            >
+              <input
+                type="checkbox"
+                checked={!!stage.waiting}
+                onChange={(e) =>
+                  setStages(
+                    stages.map((one, i) =>
+                      i === index ? { ...one, waiting: e.target.checked } : one,
+                    ),
+                  )
+                }
+              />
+              Waiting
+            </label>
             <Button
               size="sm"
               variant="outline"
@@ -195,6 +228,110 @@ const SettingsForm = ({ project }: { project: Project }) => {
             }}
           >
             Add a stage
+          </Button>
+        </div>
+      </section>
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold">Follow-up cadence</h2>
+        <p className="text-xs text-muted-foreground">
+          When you log a message for someone in a "Waiting" stage, the CRM sets
+          a nudge as their next step. After the last nudge, it stops.
+        </p>
+        <div className="flex flex-wrap gap-4 text-sm">
+          <label className="flex items-center gap-2">
+            Nudge after
+            <Input
+              className="w-20"
+              type="number"
+              min={0}
+              value={nudgeDays}
+              onChange={(e) => setNudgeDays(e.target.value)}
+            />
+            days
+          </label>
+          <label className="flex items-center gap-2">
+            At most
+            <Input
+              className="w-20"
+              type="number"
+              min={0}
+              value={maxNudges}
+              onChange={(e) => setMaxNudges(e.target.value)}
+            />
+            nudges
+          </label>
+        </div>
+      </section>
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold">Message templates</h2>
+        <p className="text-xs text-muted-foreground">
+          Use {"{first_name}"}, {"{last_name}"}, {"{name}"}, {"{title}"} and{" "}
+          {"{company}"}. Copy a filled-in message from a person&apos;s page.
+          Claude and the bots also read these.
+        </p>
+        {templates.map((template, index) => (
+          <div key={index} className="flex flex-col gap-2 rounded border p-2">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Name, for example First message"
+                value={template.name}
+                onChange={(e) =>
+                  setTemplates(
+                    templates.map((one, i) =>
+                      i === index ? { ...one, name: e.target.value } : one,
+                    ),
+                  )
+                }
+              />
+              <select
+                className="border rounded px-2 text-sm bg-background"
+                value={template.channel ?? ""}
+                onChange={(e) =>
+                  setTemplates(
+                    templates.map((one, i) =>
+                      i === index
+                        ? { ...one, channel: e.target.value || undefined }
+                        : one,
+                    ),
+                  )
+                }
+              >
+                <option value="">Any channel</option>
+                <option value="email">Email</option>
+                <option value="linkedin">LinkedIn</option>
+                <option value="text">Text message</option>
+              </select>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setTemplates(templates.filter((_, i) => i !== index))
+                }
+              >
+                Remove
+              </Button>
+            </div>
+            <Textarea
+              rows={4}
+              placeholder="Hi {first_name}, ..."
+              value={template.body}
+              onChange={(e) =>
+                setTemplates(
+                  templates.map((one, i) =>
+                    i === index ? { ...one, body: e.target.value } : one,
+                  ),
+                )
+              }
+            />
+          </div>
+        ))}
+        <div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setTemplates([...templates, { name: "", body: "" }])}
+          >
+            Add a template
           </Button>
         </div>
       </section>

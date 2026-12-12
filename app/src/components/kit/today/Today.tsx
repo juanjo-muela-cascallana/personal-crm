@@ -24,8 +24,6 @@ import {
 } from "../projects/types";
 import { useProjects } from "../projects/useProjects";
 
-const STALE_STAGES = new Set(["reached-out", "follow-up"]);
-
 export const Today = () => {
   const isMobile = useIsMobile();
   const [now] = useState(() => new Date());
@@ -71,12 +69,11 @@ export const TodayBody = ({ now }: { now: Date }) => {
       (row) => row.next_due && row.next_due > today && row.next_due <= weekEnd,
     );
     const stale = all.filter((row) => {
-      if (
-        !STALE_STAGES.has(row.stage) ||
-        (row.next_due && row.next_due > today)
-      )
-        return false;
       const project = byId.get(String(row.project_id));
+      const waiting = project?.stages.find(
+        (stage) => stage.value === row.stage,
+      )?.waiting;
+      if (!waiting || (row.next_due && row.next_due > today)) return false;
       const days = project?.cadence?.nudge_after_days ?? 5;
       const max = project?.cadence?.max_nudges ?? 2;
       if ((row.nudge_count ?? 0) >= max) return false;

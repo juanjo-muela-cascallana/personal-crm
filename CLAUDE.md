@@ -8,10 +8,11 @@ This repo is **public**. Never write a real person's name, email, phone, LinkedI
 
 ## Data model (Supabase)
 
-- `projects`: one row per tab. `slug`, `name`, `description`, `color`, `position`, `stages` (JSON array of `{value, label, color}`), `templates`, `cadence` (`{nudge_after_days, max_nudges}`), `strategy` (free text that agents read before they load or contact people), `archived`.
+- `projects`: one row per tab. `slug`, `name`, `description`, `color`, `position`, `stages` (JSON array of `{value, label, color, waiting}`; `waiting: true` marks a stage that waits for a reply), `templates` (JSON array of `{name, channel, body}` with `{first_name}`, `{last_name}`, `{name}`, `{title}`, `{company}`), `cadence` (`{nudge_after_days, max_nudges}`), `strategy` (free text that agents read before they load or contact people), `archived`.
 - `contacts`: one row per person, global. The database refuses a second person with the same first contact detail (email, LinkedIn or phone). Two people may share a name only when both have a contact detail and the details differ. Each refusal names the person already on file.
 - `project_people`: a person's place in one project: `stage` (must be one of the project's stages), `priority` (1-3), `source`, `notes`, `next_step`, `next_due`, `nudge_count`, `last_touch_at`. Unique per (project, person).
-- `contact_notes`: touches (the outreach log). `project_id` links a touch to a project. A touch in a project moves a person from the first stage to the second, and copies its next step onto the membership.
+- `contact_notes`: touches (the outreach log). `project_id` links a touch to a project; `external_ref` (unique) is a bot's id for the touch, such as an email message id. A touch in a project moves a person from the first stage to the second and copies its next step onto the membership. In a waiting stage with no next step given, it sets an automatic nudge ("Nudge if no reply") `nudge_after_days` later, up to `max_nudges`.
+- `relationships`: `from_contact_id`, `to_contact_id`, `type` (`introduced_by`: from was introduced by to; `knows`). View `person_links` shows both directions per person.
 - `meetings` and `meeting_people`: a meeting has a title, `starts_at`, an optional project, a `granola_url` and a `summary`.
 - Views: `project_board` (memberships with person fields), `meeting_list` (meetings with their people).
 - `audit_log`: every insert, update and delete on these tables, with old and new rows.

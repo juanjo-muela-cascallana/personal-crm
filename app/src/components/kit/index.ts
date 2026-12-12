@@ -68,6 +68,7 @@ export const hub = {
 
 export { PersonMeetings } from "./meetings/Meetings";
 export { PersonProjects } from "./projects/PersonProjects";
+export { PersonLinks } from "./people/PersonLinks";
 export { PersonCode } from "./people/PersonCode";
 export {
   PersonCreateBase,

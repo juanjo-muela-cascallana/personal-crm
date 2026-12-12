@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 
 import { refusalText } from "../hubApi";
 import { ProjectDot } from "./ProjectTabs";
-import type { BoardRow, Project } from "./types";
+import { fillTemplate, type BoardRow, type Project } from "./types";
 import { useProjects } from "./useProjects";
 
 export const PersonProjects = ({ className }: { className?: string }) => {
@@ -137,6 +137,18 @@ const ProjectLine = ({
 }) => {
   const [nextStep, setNextStep] = useState(row.next_step ?? "");
   const [nextDue, setNextDue] = useState(row.next_due ?? "");
+  const notify = useNotify();
+  const templates = project?.templates ?? [];
+  const copy = async (index: string) => {
+    const template = templates[Number(index)];
+    if (!template) return;
+    try {
+      await navigator.clipboard.writeText(fillTemplate(template.body, row));
+      notify(`"${template.name}" copied`, { type: "success" });
+    } catch {
+      notify("The message could not be copied", { type: "error" });
+    }
+  };
   const dirty =
     nextStep !== (row.next_step ?? "") || nextDue !== (row.next_due ?? "");
   return (
@@ -182,6 +194,21 @@ const ProjectLine = ({
           <span className="text-xs text-muted-foreground">
             Last touch {row.last_touch_at.slice(0, 10)}
           </span>
+        ) : null}
+        {templates.length ? (
+          <select
+            className="border rounded px-2 py-0.5 bg-background text-xs"
+            value=""
+            aria-label="Copy a message"
+            onChange={(event) => copy(event.target.value)}
+          >
+            <option value="">Copy a message…</option>
+            {templates.map((template, index) => (
+              <option key={index} value={String(index)}>
+                {template.name}
+              </option>
+            ))}
+          </select>
         ) : null}
         <button
           type="button"

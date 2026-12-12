@@ -2,7 +2,13 @@
 // The database holds the rules (supabase/migrations/*_personal_projects.sql).
 import type { Identifier } from "ra-core";
 
-export type Stage = { value: string; label: string; color?: string };
+export type Stage = {
+  value: string;
+  label: string;
+  color?: string;
+  // waiting for a reply: a touch here sets an automatic nudge
+  waiting?: boolean;
+};
 
 export type Template = { name: string; channel?: string; body: string };
 
@@ -57,3 +63,21 @@ export const personName = (row?: {
 
 export const stageLabel = (project: Project | undefined, value: string) =>
   project?.stages.find((stage) => stage.value === value)?.label ?? value;
+
+// A template with {first_name}, {last_name}, {name}, {title}, {company}
+// filled in from the person.
+export const fillTemplate = (
+  body: string,
+  person: {
+    first_name?: string | null;
+    last_name?: string | null;
+    title?: string | null;
+    company_name?: string | null;
+  },
+) =>
+  body
+    .replaceAll("{first_name}", person.first_name ?? "")
+    .replaceAll("{last_name}", person.last_name ?? "")
+    .replaceAll("{name}", personName(person))
+    .replaceAll("{title}", person.title ?? "")
+    .replaceAll("{company}", person.company_name ?? "");

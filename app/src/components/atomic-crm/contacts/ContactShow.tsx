@@ -38,6 +38,7 @@ import { MobileBackButton } from "../misc/MobileBackButton";
 import {
   CategoryChip,
   PersonCode,
+  PersonLinks,
   PersonMeetings,
   PersonProjects,
   PersonResearchInfo,
@@ -192,6 +193,7 @@ const ContactShowContentMobile = () => {
           <TabsContent value="notes" className="mt-2">
             <PersonProjects className="mb-4" />
             <PersonMeetings className="mb-4" />
+            <PersonLinks className="mb-4" />
             <InfiniteListBase
               resource="contact_notes"
               filter={{ contact_id: record.id }}
@@ -327,6 +329,7 @@ const ContactShowContent = () => {
             </div>
             <PersonProjects className="mt-4" />
             <PersonMeetings className="mt-4" />
+            <PersonLinks className="mt-4" />
             <InfiniteListBase
               resource="contact_notes"
               filter={{ contact_id: record.id }}
