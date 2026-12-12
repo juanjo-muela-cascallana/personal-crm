@@ -6,3 +6,4 @@ Append only. Newest at the bottom. One line per normal or heavy change: date, wh
 - 2026-12-11 Stage 0: GitHub Pages deploy workflow behind the scrub check; Google sign-in returns to the Pages sub-path.
 - 2026-12-11 Stages 1 and 2: removed interviews, inbox, library and hypotheses; added projects (tabs), project_people, meetings, Today view, per-project boards and calendar filter.
 - 2026-12-11 Fix: signed-in users could not add a person (missing EXECUTE grants on newer Supabase); same name allowed when contact details differ.
+- 2026-12-11 A database permission refusal shows an error instead of signing the user out.

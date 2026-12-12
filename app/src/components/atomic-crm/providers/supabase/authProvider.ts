@@ -92,6 +92,13 @@ export const getAuthProvider = (): AuthProvider => {
   const baseAuthProvider = getBaseAuthProvider();
   return {
     ...baseAuthProvider,
+    // personal CRM: a database refusal for lack of a permission (Postgres
+    // 42501, sent as HTTP 403) is not an expired session. Show it, do not
+    // sign the user out.
+    checkError: async (error) => {
+      if (error?.status === 403 && error?.body?.code === "42501") return;
+      return baseAuthProvider.checkError(error);
+    },
     login: async (params) => {
       if (params.ssoDomain) {
         const { error } = await getSupabaseClient().auth.signInWithSSO({

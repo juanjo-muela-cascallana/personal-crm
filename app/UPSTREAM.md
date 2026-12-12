@@ -160,3 +160,4 @@ Only `npm ci --ignore-scripts`, from the lockfile. Type check: `npm run typechec
 
 Its own issue. In short: run upstream's documented registry command in `app/` (`docs/STAGE2.md`, "Taking upstream updates"), read the diff, put back every edit in the table above, copy new upstream migrations by hand, update the commit and date in this file, and let the workflow run.
 | `src/components/atomic-crm/contacts/ContactShow.tsx` | `<CategoryChip />` beside the person code (desktop and mobile) | issue #97: the stakeholder category |
+| `src/components/atomic-crm/providers/supabase/authProvider.ts` | `checkError` does not sign out on a Postgres permission refusal (403 with code 42501) | personal CRM: a refused insert signed the user out instead of showing the error |
