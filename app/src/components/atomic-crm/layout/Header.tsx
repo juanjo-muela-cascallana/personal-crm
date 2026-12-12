@@ -79,11 +79,13 @@ const Header = () => {
                       isActive={currentPath === entry.to}
                     />
                   ))}
-                  <NavigationTab
-                    label={translate("ra.page.dashboard")}
-                    to={hub.dashboardPath}
-                    isActive={currentPath === hub.dashboardPath}
-                  />
+                  {hub.shows.dashboard && (
+                    <NavigationTab
+                      label={translate("ra.page.dashboard")}
+                      to={hub.dashboardPath}
+                      isActive={currentPath === hub.dashboardPath}
+                    />
+                  )}
                   <NavigationTab
                     label={translate("resources.contacts.name", {
                       smart_count: 2,

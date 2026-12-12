@@ -76,12 +76,14 @@ export const MobileNavigation = () => {
               isActive={currentPath === entry.to}
             />
           ))}
-          <NavigationButton
-            href={hub.dashboardPath}
-            Icon={Home}
-            label={translate("ra.page.dashboard")}
-            isActive={currentPath === hub.dashboardPath}
-          />
+          {hub.shows.dashboard && (
+            <NavigationButton
+              href={hub.dashboardPath}
+              Icon={Home}
+              label={translate("ra.page.dashboard")}
+              isActive={currentPath === hub.dashboardPath}
+            />
+          )}
           <NavigationButton
             href="/contacts"
             Icon={Users}

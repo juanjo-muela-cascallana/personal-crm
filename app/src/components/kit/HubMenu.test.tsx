@@ -111,7 +111,6 @@ describe("the menu and the pages behind it", () => {
       "Meetings",
       "Calendar",
       "Activity",
-      "Dashboard",
       "Contacts",
       "Companies",
     ]);
@@ -149,13 +148,17 @@ describe("the menu and the pages behind it", () => {
       .toBeVisible();
   });
 
-  it("the dashboard draws with no deals widget", async () => {
+  it("the old dashboard is gone: no tab and no page", async () => {
     const screen = await render(<WholeApp path="/dashboard" />);
 
-    await expect.element(screen.getByText("Latest Activity")).toBeVisible();
     await expect
-      .element(screen.getByText("Upcoming Deal Revenue"))
+      .element(screen.getByRole("link", { name: "Today" }))
+      .toBeVisible();
+    await expect.element(screen.getByText("Not Found")).toBeVisible();
+    await expect
+      .element(screen.getByText("Latest Activity"))
       .not.toBeInTheDocument();
+    expect(screen.container.textContent).not.toMatch(/dashboard/i);
   });
 
   it("Meetings opens from the menu, and a phone's bar keeps to Today", async () => {
@@ -177,6 +180,7 @@ describe("the menu and the pages behind it", () => {
     );
     expect(entries).toContain("Today");
     expect(entries).not.toContain("Meetings");
+    expect(entries).not.toContain("Dashboard");
   });
 
   it("edge: the address of a deals page typed by hand is not a working deals screen", async () => {

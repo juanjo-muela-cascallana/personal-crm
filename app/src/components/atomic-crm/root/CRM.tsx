@@ -263,7 +263,9 @@ const DesktopAdmin = (
         <Route path={SettingsPage.path} element={<SettingsPage />} />
         <Route path={ImportPage.path} element={<ImportPage />} />
         <Route path={ChangelogPage.path} element={<ChangelogPage />} />
-        <Route path={hub.dashboardPath} element={<Dashboard />} />
+        {hub.shows.dashboard && (
+          <Route path={hub.dashboardPath} element={<Dashboard />} />
+        )}
         {/* team hub: the pages of our own screens. */}
         {hub.routes.map(({ path, Page }) => (
           <Route key={path} path={path} element={<Page />} />
@@ -343,7 +345,9 @@ const MobileAdmin = (
             element={<SettingsPageMobile />}
           />
           <Route path={ChangelogPage.path} element={<ChangelogPage />} />
-          <Route path={hub.dashboardPath} element={<MobileDashboard />} />
+          {hub.shows.dashboard && (
+            <Route path={hub.dashboardPath} element={<MobileDashboard />} />
+          )}
           {/* team hub: the pages of our own screens. */}
           {hub.routes.map(({ path, Page }) => (
             <Route key={path} path={path} element={<Page />} />

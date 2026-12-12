@@ -66,6 +66,8 @@ export const hub = {
     delete: false,
     merge: false,
     deals: false,
+    // Atomic CRM's dashboard: Today and Activity replace it
+    dashboard: false,
     // no file is attached to a touch; the database refuses a new attachment
     attachments: false,
   },
